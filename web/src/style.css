@@ -33,7 +33,9 @@ option { background: #1e2a3a; }
 .pity-chart { display: flex; flex-direction: column; gap: 8px; }
 .pity-item { display: flex; align-items: center; gap: 10px; }
 .avatar { width: 50px; height: 50px; flex-shrink: 0; border-radius: 10px; background: #ffffff1a; object-fit: cover; display: grid; place-items: center; }
-.track { flex: 1; }
+.thumb { width: 89px; flex-shrink: 0; display: flex; justify-content: center; }
+.avatar.wide { width: 89px; object-fit: contain; }
+.track { flex: 1; min-width: 0; }
 .pity-bar { height: 40px; min-width: 80px; border-radius: 10px; display: flex; align-items: center; padding: 0 15px; font-weight: 700; }
 .green { background: linear-gradient(90deg, #06d6a0, #1cc88a); }
 .yellow { background: linear-gradient(90deg, #ff9500, #ff8000); }

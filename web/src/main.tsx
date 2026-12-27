@@ -149,7 +149,8 @@ function Bar({ name, date, pulls, label, off }: { name?: string; date?: string; 
   const color = pulls < 60 ? 'green' : pulls < 70 ? 'yellow' : 'red'
   return (
     <div className="pity-item" title={name && `${name}・${date}`}>
-      {name ? <Icon name={name} /> : <div className="avatar">?</div>}
+      {/* 固定欄寬，寬圖與方形頭像混排時長條起點仍對齊 */}
+      <div className="thumb">{name ? <Icon name={name} /> : <div className="avatar">?</div>}</div>
       <div className="track">
         <div className={`pity-bar ${color}${name ? '' : ' pending'}`} style={{ width: `${Math.min(100, (pulls / 80) * 100)}%` }}>{label}</div>
       </div>

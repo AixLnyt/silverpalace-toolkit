@@ -8,7 +8,7 @@ export function Icon({ name }: { name: string }) {
   const [failed, setFailed] = useState(false)
   const path = (icons as Record<string, string>)[name]
   if (!path || failed) return <span className="avatar">{name[0]}</span>
-  return <img src={BASE + path} alt={name} loading="lazy" onError={() => setFailed(true)} className="avatar" />
+  return <img src={BASE + path} alt={name} loading="lazy" onError={() => setFailed(true)} className={path.startsWith('motive/') ? 'avatar wide' : 'avatar'} />
 }
 
 export const RARITY: Record<number, string> = { 0: '三星', 1: '四星', 2: '四星 UP', 3: '五星', 4: '限定五星' }

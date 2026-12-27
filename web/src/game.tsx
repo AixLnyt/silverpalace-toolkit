@@ -7,8 +7,8 @@ const BASE = 'https://raw.githubusercontent.com/Argent-evidence/evidence/main/'
 export function Icon({ name }: { name: string }) {
   const [failed, setFailed] = useState(false)
   const path = (icons as Record<string, string>)[name]
-  if (!path || failed) return <span className="inline-grid size-12 shrink-0 place-items-center rounded-full bg-panel text-xl font-bold">{name[0]}</span>
-  return <img src={BASE + path} alt="" loading="lazy" onError={() => setFailed(true)} className="size-12 shrink-0 rounded-full bg-panel object-cover" />
+  if (!path || failed) return <span className="avatar">{name[0]}</span>
+  return <img src={BASE + path} alt={name} loading="lazy" onError={() => setFailed(true)} className="avatar" />
 }
 
 export const RARITY: Record<number, string> = { 0: '三星', 1: '四星', 2: '四星 UP', 3: '五星', 4: '限定五星' }
@@ -34,16 +34,16 @@ export function status(name: string, now = Date.now()) {
 
 export function Reruns() {
   return (
-    <section className="border-t border-line pt-6">
-      <h2 className="mb-3 text-sm font-bold text-dim">限定五星檔期</h2>
-      <ul className="flex flex-wrap gap-6">
+    <div className="section">
+      <div className="section-title">限定五星檔期</div>
+      <ul className="reruns">
         {[...new Set(BANNERS.map((b) => b.name))].map((name) => (
-          <li key={name} className="flex items-center gap-2">
+          <li key={name}>
             <Icon name={name} />
-            <div><div className="font-bold">{name}</div><div className={'text-sm ' + (status(name) === 'UP 中' ? 'font-bold text-gold' : 'text-dim')}>{status(name)}</div></div>
+            <div><b>{name}</b><div className={status(name) === 'UP 中' ? 'on' : 'pool-stats'}>{status(name)}</div></div>
           </li>
         ))}
       </ul>
-    </section>
+    </div>
   )
 }

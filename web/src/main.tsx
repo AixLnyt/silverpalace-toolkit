@@ -1,11 +1,8 @@
 import { useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { analyze, POOLS, type Pull } from './stats'
-import { Icon, RARITY, Reruns } from './game'
+import { Icon, Reruns } from './game'
 import './style.css'
-
-const btn = 'cursor-pointer rounded border border-line px-4 py-2 text-sm hover:border-gold'
-const card = 'rounded-2xl border border-line bg-panel'
 
 async function api<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch('/api' + path, init)
@@ -43,126 +40,121 @@ function App() {
     }
   }
 
-  if (uids === undefined) return <p className="p-8">{msg || '讀取中…'}</p>
+  if (uids === undefined) return <p className="empty">{msg || '讀取中…'}</p>
   if (uids === null)
     return (
-      <main className="grid min-h-screen place-items-center p-6 text-center">
-        <div className={card + ' max-w-md p-10'}>
-          <h1 className="text-3xl font-black text-gold">破幕紀錄分析</h1>
-          <p className="my-4 text-dim">匯入抽卡紀錄，查看各卡池已墊抽數與五星歷史。</p>
-          <a className={btn + ' inline-block bg-[#5865f2] text-white'} href="/api/login">用 Discord 登入</a>
+      <div className="container">
+        <div className="header">
+          <h1>破幕紀錄分析</h1>
+          <p className="uid">匯入抽卡紀錄，查看已墊抽數與五星歷史</p>
+          <a className="button" href="/api/login">用 Discord 登入</a>
         </div>
-      </main>
+      </div>
     )
 
-  // 一律以五星計算
   const all = POOLS.map(([id, name]) => ({ id, name, ...analyze(pulls.filter((p) => p.pool_id === id), 3) }))
-  const five = all.flatMap((p) => p.hits)
-  const per = (ids: number[]) => {
-    const list = all.filter((p) => ids.includes(p.id))
-    const hits = list.reduce((n, p) => n + p.hits.length, 0)
-    return hits ? (list.reduce((n, p) => n + p.total - p.since, 0) / hits).toFixed(1) : '—'
+  const of = (ids: number[]) => all.filter((p) => ids.includes(p.id))
+  const hits = (ids: number[]) => of(ids).flatMap((p) => p.hits)
+  const spent = (ids: number[]) => of(ids).reduce((n, p) => n + p.total - p.since, 0)
+  const per = (n: number, d: number) => (d ? `${(n / d).toFixed(1)}抽` : '—')
+  const ids = all.map((p) => p.id)
+  const motive = [3001, 1002]
+  const rate = (id: number) => {
+    const h = hits([id])
+    return h.length ? `${((h.filter((x) => x.level === 4).length / h.length) * 100).toFixed(1)}%` : '—'
   }
-  const limited = all.filter((p) => LIMITED.includes(p.id)).flatMap((p) => p.hits)
-  const stats = [
-    ['總抽數', pulls.length],
-    ['五星總數', five.length],
-    ['平均每個五星', per(POOLS.map(([id]) => id))],
-    ['限定角色每金', per([2001])],
-    ['限定動機每金', per([3001])],
-    ['限定池不歪', limited.length ? `${Math.round((limited.filter((h) => h.level === 4).length / limited.length) * 100)}%` : '—'],
+  const up = (id: number) => per(spent([id]), hits([id]).filter((h) => h.level === 4).length)
+  const stats: [string, string | number, string][] = [
+    ['總抽卡數', `${pulls.length}抽`, '所有卡池的抽卡次數加總'],
+    ['五星總數', `${hits(ids).length}金`, '所有卡池抽到的五星數'],
+    ['平均每金', per(spent(ids), hits(ids).length), '抽到五星所花的抽數 ÷ 五星數（不含已墊）'],
+    ['動機平均花費', per(spent(motive), hits(motive).length), '限時獨白＋固定獨白（不含已墊）'],
+    ['角色不歪機率', rate(2001), '限時劇目的限定五星 ÷ 全部五星'],
+    ['每UP角色需幾抽', up(2001), '限時劇目花費抽數 ÷ 限定五星數'],
+    ['動機不歪機率', rate(3001), '限時獨白的限定五星 ÷ 全部五星'],
+    ['每UP動機需幾抽', up(3001), '限時獨白花費抽數 ÷ 限定五星數'],
   ]
-  const shown = all.filter((p) => TABS[tab][1].includes(p.id))
 
   return (
-    <main className="mx-auto max-w-3xl px-4 py-10">
-      <header className="flex flex-wrap items-center gap-3">
-        <div className="mr-auto">
-          <h1 className="text-2xl font-bold">破幕紀錄分析</h1>
-          {uid && <p className="mt-1 text-sm text-dim">UID {uid}</p>}
+    <div className="container">
+      <div className="header">
+        <h1>破幕紀錄分析</h1>
+        <div className="uid">{uid ? `UID: ${uid}` : '尚未匯入資料'}</div>
+        <div className="actions">
+          {uids.length > 1 && (
+            <select value={uid} onChange={(e) => void load(e.target.value)}>
+              {uids.map((u) => <option key={u} value={u}>UID {u}</option>)}
+            </select>
+          )}
+          <label className="button">
+            匯入 JSON
+            <input type="file" accept=".json" hidden onChange={(e) => { void upload(e.target.files?.[0]); e.target.value = '' }} />
+          </label>
+          <button className="button plain" onClick={() => api('/logout', { method: 'POST' }).then(() => setUids(null))}>登出</button>
         </div>
-        {uids.length > 1 && (
-          <select className={btn + ' bg-panel'} value={uid} onChange={(e) => void load(e.target.value)}>
-            {uids.map((u) => <option key={u} value={u}>UID {u}</option>)}
-          </select>
-        )}
-        <label className={btn}>
-          匯入 JSON
-          <input type="file" accept=".json" hidden onChange={(e) => { void upload(e.target.files?.[0]); e.target.value = '' }} />
-        </label>
-        <button className={btn} onClick={() => api('/logout', { method: 'POST' }).then(() => setUids(null))}>登出</button>
-      </header>
-      {msg && <p className="mt-4 text-sm text-gold" role="status">{msg}</p>}
+        {msg && <p className="msg" role="status">{msg}</p>}
+      </div>
 
-      {!uid ? (
-        <p className="mt-16 text-center text-dim">還沒有資料。按「匯入 JSON」，選匯出工具產生的檔案。</p>
-      ) : (
+      {!uid ? <div className="section empty">按「匯入 JSON」，選匯出工具產生的檔案。</div> : (
         <>
-          <dl className="mt-10 grid grid-cols-2 gap-x-6 gap-y-8 border-y border-line py-8 sm:grid-cols-3">
-            {stats.map(([k, v]) => (
-              <div key={k}>
-                <dt className="text-sm text-dim">{k}</dt>
-                <dd className="mt-2 text-2xl font-bold">{v}</dd>
+          <div className="stats-grid">
+            {stats.map(([label, value, tip]) => (
+              <div className="stat-card" key={label}>
+                <div className="stat-label">{label}<span className="tip" tabIndex={0}>?<span>{tip}</span></span></div>
+                <div className="stat-value">{value}</div>
               </div>
             ))}
-          </dl>
+          </div>
+          <div className="stat-card wide">共獲得限定五星 {hits(ids).filter((h) => h.level === 4).length} 個，常駐五星 {hits(ids).filter((h) => h.level === 3).length} 個</div>
 
-          <h2 className="mt-12 text-lg font-bold">抽卡紀錄</h2>
-          <nav className="mt-4 flex gap-6 overflow-x-auto border-b border-line">
-            {TABS.map(([name], i) => (
-              <button key={name} onClick={() => setTab(i)} className={'-mb-px cursor-pointer border-b-2 pb-3 whitespace-nowrap ' + (i === tab ? 'border-gold text-gold' : 'border-transparent text-dim')}>{name}</button>
-            ))}
-          </nav>
-
-          {shown.map((p) => (
-            <section key={p.id} className="mt-8">
-              <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <h3 className="font-bold">{p.name}</h3>
-                <p className="text-sm text-dim">共計 {p.total} 抽｜已墊 {p.since} 抽</p>
-              </div>
-              {p.total === 0 ? (
-                <p className="mt-4 text-sm text-dim">沒有紀錄。</p>
-              ) : (
-                <ul className="mt-4 space-y-3">
-                  {p.since > 0 && <Bar pulls={p.since} label={`${p.since} 墊`} />}
+          <div className="section">
+            <div className="section-title">抽卡記錄</div>
+            <div className="tabs">
+              {TABS.map(([name], i) => (
+                <button key={name} className={i === tab ? 'tab active' : 'tab'} onClick={() => setTab(i)}>{name}</button>
+              ))}
+            </div>
+            {of(TABS[tab][1]).map((p) => (
+              <div className="pool-section" key={p.id}>
+                <div className="pool-header">
+                  <span>{p.name}</span>
+                  <span className="pool-stats">共計 {p.total} 抽 | 已墊 {p.since} 抽</span>
+                </div>
+                <div className="pity-chart">
+                  {p.total === 0 && <p className="empty">沒有紀錄</p>}
+                  {p.since > 0 && <Bar pulls={p.since} label={`${p.since}墊`} />}
                   {p.hits.map((h, i) => (
-                    <Bar key={i} name={h.item_name} pulls={h.after} label={`${h.after} 抽`} date={h.date} off={LIMITED.includes(p.id) && h.level === 3} />
+                    <Bar key={i} name={h.item_name} date={h.date} pulls={h.after} label={`${h.after}抽`} off={(p.id === 2001 || p.id === 3001) && h.level === 3} />
                   ))}
-                </ul>
-              )}
-            </section>
-          ))}
+                </div>
+              </div>
+            ))}
+          </div>
 
-          <div className="mt-14"><Reruns /></div>
-          <button
-            className="mt-8 cursor-pointer text-sm text-hot underline"
-            onClick={() => confirm(`刪除 UID ${uid} 的所有紀錄？`) && api('/pulls/' + uid, { method: 'DELETE' }).then(() => load()).catch(fail)}
-          >
+          <Reruns />
+          <button className="delete" onClick={() => confirm(`刪除 UID ${uid} 的所有紀錄？`) && api('/pulls/' + uid, { method: 'DELETE' }).then(() => load()).catch(fail)}>
             刪除這個 UID 的資料
           </button>
         </>
       )}
-      <p className="mt-12 text-center text-xs text-dim">非官方網站。遊戲美術版權屬於其權利人；圖片來源：Argent-evidence/evidence。</p>
-    </main>
+      <p className="footer">非官方網站。遊戲美術版權屬於其權利人；圖片來源：Argent-evidence/evidence。</p>
+    </div>
   )
 }
 
-const LIMITED = [2001, 3001]
 const TABS: [string, number[]][] = [['限時劇目', [2001]], ['限時獨白', [3001]], ['固定卡池', [1001, 1002]], ['首演劇目', [4001]]]
 
-/** 一列五星紀錄；沒有 name 代表目前已墊。長度以 80 抽為滿格。 */
-function Bar({ name, pulls, label, date, off }: { name?: string; pulls: number; label: string; date?: string; off?: boolean }) {
-  const color = pulls <= 50 ? 'bg-good' : pulls <= 70 ? 'bg-warn' : 'bg-hot'
+/** 一列五星紀錄；沒有 name 代表目前已墊。80 抽為滿格，1-59 綠、60-69 橘、70 以上紅。 */
+function Bar({ name, date, pulls, label, off }: { name?: string; date?: string; pulls: number; label: string; off?: boolean }) {
+  const color = pulls < 60 ? 'green' : pulls < 70 ? 'yellow' : 'red'
   return (
-    <li className="flex items-center gap-4" title={name && `${name}・${date}`}>
-      {name ? <Icon name={name} /> : <span className="grid size-12 shrink-0 place-items-center rounded-full bg-panel text-dim">?</span>}
-      <div className="flex-1">
-        <div className={'rounded px-3 py-1.5 text-sm font-bold whitespace-nowrap text-white ' + color + (name ? '' : ' opacity-60')} style={{ width: `${Math.max(12, Math.min(100, (pulls / 80) * 100))}%` }}>
-          {label}
-        </div>
+    <div className="pity-item" title={name && `${name}・${date}`}>
+      {name ? <Icon name={name} /> : <div className="avatar">?</div>}
+      <div className="track">
+        <div className={`pity-bar ${color}${name ? '' : ' pending'}`} style={{ width: `${Math.min(100, (pulls / 80) * 100)}%` }}>{label}</div>
       </div>
-      <span className="w-8 text-center">{off && <span className="rounded border border-hot px-1 text-sm text-hot">歪</span>}</span>
-    </li>
+      {off && <span className="up-badge">歪</span>}
+    </div>
   )
 }
 

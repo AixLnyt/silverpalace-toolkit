@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { analyze, POOLS, type Pull } from './stats'
+import { Icon, RARITY, Reruns } from './game'
 import './style.css'
 
 const btn = 'border-2 border-ink px-4 py-2 cursor-pointer hover:bg-ink hover:text-paper'
@@ -17,7 +18,7 @@ function App() {
   const [uid, setUid] = useState('')
   const [pulls, setPulls] = useState<Pull[]>([])
   const [pool, setPool] = useState(2001)
-  const [min, setMin] = useState(1)
+  const [min, setMin] = useState(3)
   const [msg, setMsg] = useState('')
 
   const fail = (e: Error) => (e.message === 'login' ? setUids(null) : setMsg(e.message))
@@ -79,7 +80,9 @@ function App() {
           <label className="mt-4 block text-sm">
             追蹤稀有度{' '}
             <select value={min} onChange={(e) => setMin(Number(e.target.value))} className="border border-ink">
-              {[1, 2, 3, 4].map((n) => <option key={n} value={n}>{n} 以上</option>)}
+              <option value={3}>五星以上</option>
+              <option value={4}>只看限定五星</option>
+              <option value={1}>四星以上</option>
             </select>
           </label>
           <dl className="my-4 grid grid-cols-3 gap-4 border-y-2 border-ink py-4">
@@ -89,7 +92,7 @@ function App() {
           </dl>
           {stats.levels.map(([level, n]) => (
             <div key={level} className="flex items-center gap-2 text-sm">
-              <span className="w-16">稀有度 {level}</span>
+              <span className="w-20">{RARITY[level] ?? '其他'}</span>
               <span className="h-3 bg-red" style={{ width: `${(n / stats.total) * 60}%` }} />
               <span>{n}（{((n / stats.total) * 100).toFixed(1)}%）</span>
             </div>
@@ -98,7 +101,7 @@ function App() {
             <thead className="border-b-2 border-ink text-sm"><tr><th>名稱</th><th>類型</th><th>稀有度</th><th>第幾抽</th><th>時間</th></tr></thead>
             <tbody>
               {stats.hits.map((h, i) => (
-                <tr key={i} className="border-b border-ink/30"><td className="py-1 font-bold">{h.item_name}</td><td>{h.item_type}</td><td>{h.level}</td><td>{h.after}</td><td className="text-sm">{h.date}</td></tr>
+                <tr key={i} className="border-b border-ink/30"><td className="py-1 font-bold"><span className="flex items-center gap-2"><Icon name={h.item_name} />{h.item_name}</span></td><td>{h.item_type}</td><td>{RARITY[h.level]}</td><td>{h.after}</td><td className="text-sm">{h.date}</td></tr>
               ))}
             </tbody>
           </table>
@@ -110,6 +113,8 @@ function App() {
           </button>
         </>
       )}
+      <Reruns />
+      <p className="mt-6 text-xs">非官方網站。遊戲美術版權屬於其權利人；圖片來源：Argent-evidence/evidence。</p>
     </main>
   )
 }

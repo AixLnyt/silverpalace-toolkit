@@ -1,7 +1,12 @@
 @import "tailwindcss";
 @theme {
-  --color-paper: #e8e3d6;
-  --color-ink: #1b1b1f;
-  --color-red: #b3261e;
+  --color-night: #14152a;
+  --color-panel: #202240;
+  --color-line: #363963;
+  --color-dim: #a3a7cf;
+  --color-gold: #ffb454;
+  --color-hot: #ff6b6b;
+  --color-violet: #9d7bff;
 }
-body { background: var(--color-paper); color: var(--color-ink); }
+:root { color-scheme: dark; }
+body { background: var(--color-night); color: #f1f2ff; }

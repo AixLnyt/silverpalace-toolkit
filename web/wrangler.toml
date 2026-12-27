@@ -9,4 +9,4 @@ run_worker_first = ["/api/*"]
 [[d1_databases]]
 binding = "DB"
 database_name = "sp-gacha"
-database_id = "00000000-0000-0000-0000-000000000000"  # 換成 `wrangler d1 create` 給的 ID
+database_id = "2490dc00-ae4c-42db-a539-97119ef07369"

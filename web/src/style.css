@@ -6,7 +6,10 @@
   --color-dim: #a3a7cf;
   --color-gold: #ffb454;
   --color-hot: #ff6b6b;
-  --color-violet: #9d7bff;
+  --color-glow: #3d3766;
+  --color-good: #2f9e58;
+  --color-warn: #c98a12;
 }
 :root { color-scheme: dark; }
 body { background: var(--color-night); color: #f1f2ff; }
+.stripes { background-image: repeating-linear-gradient(45deg, #ffffff22 0 10px, transparent 10px 20px); }

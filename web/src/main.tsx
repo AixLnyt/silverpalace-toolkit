@@ -11,20 +11,22 @@ async function api<T>(path: string, init?: RequestInit): Promise<T> {
   return body as T
 }
 
+type Account = { uid: string; total: number; five: number; latest: string }
+
 function App() {
-  const [uids, setUids] = useState<string[] | null>()
+  const [uids, setUids] = useState<Account[] | null>()
   const [uid, setUid] = useState('')
   const [pulls, setPulls] = useState<Pull[]>([])
   const [tab, setTab] = useState(0)
   const [msg, setMsg] = useState('')
 
   const fail = (e: Error) => (e.message === 'login' ? setUids(null) : setMsg(e.message))
-  const load = (select?: string) =>
-    api<string[]>('/uids').then(async (list) => {
-      const next = select ?? list[0] ?? ''
+  // uid 為空字串代表在總覽頁
+  const load = (select = '') =>
+    api<Account[]>('/uids').then(async (list) => {
       setUids(list)
-      setUid(next)
-      setPulls(next ? await api<Pull[]>('/pulls/' + next) : [])
+      setPulls(select ? await api<Pull[]>('/pulls/' + select) : [])
+      setUid(select)
     }).catch(fail)
   useEffect(() => { void load() }, [])
 
@@ -49,6 +51,41 @@ function App() {
           <p className="uid">匯入抽卡紀錄，查看已墊抽數與五星歷史</p>
           <a className="button" href="/api/login">用 Discord 登入</a>
         </div>
+      </div>
+    )
+
+  const importButton = (
+    <label className="button">
+      匯入 JSON
+      <input type="file" accept=".json" hidden onChange={(e) => { void upload(e.target.files?.[0]); e.target.value = '' }} />
+    </label>
+  )
+  const logout = <button className="button plain" onClick={() => api('/logout', { method: 'POST' }).then(() => setUids(null))}>登出</button>
+
+  if (!uid)
+    return (
+      <div className="container">
+        <div className="header">
+          <h1>破幕紀錄分析</h1>
+          <div className="uid">選擇帳號，或匯入新的紀錄</div>
+          <div className="actions">{importButton}{logout}</div>
+          {msg && <p className="msg" role="status">{msg}</p>}
+        </div>
+        {uids.length === 0 ? (
+          <div className="section empty">還沒有資料。按「匯入 JSON」，選匯出工具產生的檔案。</div>
+        ) : (
+          <div className="accounts">
+            {uids.map((a) => (
+              <button className="stat-card account" key={a.uid} onClick={() => { setMsg(''); setTab(0); void load(a.uid) }}>
+                <span className="stat-value">UID {a.uid}</span>
+                <span className="stat-label">共 {a.total} 抽｜五星 {a.five} 金</span>
+                <span className="stat-label">最後一抽 {a.latest.slice(0, 10)}</span>
+              </button>
+            ))}
+          </div>
+        )}
+        <Reruns />
+        <p className="footer">非官方網站。遊戲美術版權屬於其權利人；圖片來源：Argent-evidence/evidence。</p>
       </div>
     )
 
@@ -78,24 +115,15 @@ function App() {
     <div className="container">
       <div className="header">
         <h1>破幕紀錄分析</h1>
-        <div className="uid">{uid ? `UID: ${uid}` : '尚未匯入資料'}</div>
+        <div className="uid">UID: {uid}</div>
         <div className="actions">
-          {uids.length > 1 && (
-            <select value={uid} onChange={(e) => void load(e.target.value)}>
-              {uids.map((u) => <option key={u} value={u}>UID {u}</option>)}
-            </select>
-          )}
-          <label className="button">
-            匯入 JSON
-            <input type="file" accept=".json" hidden onChange={(e) => { void upload(e.target.files?.[0]); e.target.value = '' }} />
-          </label>
-          <button className="button plain" onClick={() => api('/logout', { method: 'POST' }).then(() => setUids(null))}>登出</button>
+          <button className="button plain" onClick={() => { setMsg(''); void load() }}>← 返回總覽</button>
+          {importButton}
+          {logout}
         </div>
         {msg && <p className="msg" role="status">{msg}</p>}
       </div>
 
-      {!uid ? <div className="section empty">按「匯入 JSON」，選匯出工具產生的檔案。</div> : (
-        <>
           <div className="stats-grid">
             {stats.map(([label, value, tip]) => (
               <div className="stat-card" key={label}>
@@ -134,8 +162,6 @@ function App() {
           <button className="delete" onClick={() => confirm(`刪除 UID ${uid} 的所有紀錄？`) && api('/pulls/' + uid, { method: 'DELETE' }).then(() => load()).catch(fail)}>
             刪除這個 UID 的資料
           </button>
-        </>
-      )}
       <p className="footer">非官方網站。遊戲美術版權屬於其權利人；圖片來源：Argent-evidence/evidence。</p>
     </div>
   )

@@ -44,6 +44,8 @@ option { background: #1e2a3a; }
 .reruns { display: flex; flex-wrap: wrap; gap: 30px; list-style: none; }
 .reruns li { display: flex; gap: 12px; align-items: center; }
 .on { color: #ffd93d; font-weight: 700; font-size: 14px; }
+.accounts { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 20px; margin-bottom: 30px; }
+.account { display: flex; flex-direction: column; gap: 4px; text-align: left; font: inherit; color: #fff; cursor: pointer; }
 .delete { background: none; border: 0; color: #ff6b6b; text-decoration: underline; cursor: pointer; font: inherit; }
 .footer, .empty { text-align: center; }
 .footer { font-size: 12px; margin-top: 20px; }

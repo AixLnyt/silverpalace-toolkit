@@ -56,8 +56,10 @@ app.post('/logout', (c) => {
 })
 
 app.get('/uids', async (c) => {
-  const { results } = await c.env.DB.prepare('SELECT DISTINCT uid FROM pulls WHERE user_id = ? ORDER BY uid').bind(c.get('user')).all<{ uid: string }>()
-  return c.json(results.map((r) => r.uid))
+  const { results } = await c.env.DB.prepare(
+    'SELECT uid, COUNT(*) AS total, SUM(level >= 3) AS five, MAX(date) AS latest FROM pulls WHERE user_id = ? GROUP BY uid ORDER BY latest DESC',
+  ).bind(c.get('user')).all()
+  return c.json(results)
 })
 
 app.get('/pulls/:uid', async (c) => {

@@ -13,5 +13,4 @@
 }
 :root { color-scheme: dark; }
 body { background: var(--color-night); color: #f1f2ff; }
-.stripes { background-image: repeating-linear-gradient(45deg, #ffffff22 0 10px, transparent 10px 20px); }
 body { font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; }

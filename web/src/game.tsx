@@ -7,8 +7,8 @@ const BASE = 'https://raw.githubusercontent.com/Argent-evidence/evidence/main/'
 export function Icon({ name }: { name: string }) {
   const [failed, setFailed] = useState(false)
   const path = (icons as Record<string, string>)[name]
-  if (!path || failed) return <span className="inline-grid size-14 shrink-0 place-items-center rounded-lg bg-night text-xl font-bold">{name[0]}</span>
-  return <img src={BASE + path} alt="" loading="lazy" onError={() => setFailed(true)} className="size-14 shrink-0 rounded-lg bg-night object-cover" />
+  if (!path || failed) return <span className="inline-grid size-12 shrink-0 place-items-center rounded-full bg-panel text-xl font-bold">{name[0]}</span>
+  return <img src={BASE + path} alt="" loading="lazy" onError={() => setFailed(true)} className="size-12 shrink-0 rounded-full bg-panel object-cover" />
 }
 
 export const RARITY: Record<number, string> = { 0: '三星', 1: '四星', 2: '四星 UP', 3: '五星', 4: '限定五星' }
@@ -34,7 +34,7 @@ export function status(name: string, now = Date.now()) {
 
 export function Reruns() {
   return (
-    <section className="rounded-2xl border border-line bg-panel p-4">
+    <section className="border-t border-line pt-6">
       <h2 className="mb-3 text-sm font-bold text-dim">限定五星檔期</h2>
       <ul className="flex flex-wrap gap-6">
         {[...new Set(BANNERS.map((b) => b.name))].map((name) => (

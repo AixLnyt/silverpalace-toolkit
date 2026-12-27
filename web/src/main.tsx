@@ -58,7 +58,6 @@ function App() {
   const spent = (ids: number[]) => of(ids).reduce((n, p) => n + p.total - p.since, 0)
   const per = (n: number, d: number) => (d ? `${(n / d).toFixed(1)}抽` : '—')
   const ids = all.map((p) => p.id)
-  const motive = [3001, 1002]
   const rate = (id: number) => {
     const h = hits([id])
     return h.length ? `${((h.filter((x) => x.level === 4).length / h.length) * 100).toFixed(1)}%` : '—'
@@ -68,7 +67,7 @@ function App() {
     ['總抽卡數', `${pulls.length}抽`, '所有卡池的抽卡次數加總'],
     ['五星總數', `${hits(ids).length}金`, '所有卡池抽到的五星數'],
     ['平均每金', per(spent(ids), hits(ids).length), '抽到五星所花的抽數 ÷ 五星數（不含已墊）'],
-    ['動機平均花費', per(spent(motive), hits(motive).length), '限時獨白＋固定獨白（不含已墊）'],
+    ['動機平均花費', per(spent(MOTIVE), hits(MOTIVE).length), '限時獨白＋固定獨白（不含已墊）'],
     ['角色不歪機率', rate(2001), '限時劇目的限定五星 ÷ 全部五星'],
     ['每UP角色需幾抽', up(2001), '限時劇目花費抽數 ÷ 限定五星數'],
     ['動機不歪機率', rate(3001), '限時獨白的限定五星 ÷ 全部五星'],
@@ -122,9 +121,9 @@ function App() {
                 </div>
                 <div className="pity-chart">
                   {p.total === 0 && <p className="empty">沒有紀錄</p>}
-                  {p.since > 0 && <Bar pulls={p.since} label={`${p.since}墊`} />}
+                  {p.since > 0 && <Bar wide={MOTIVE.includes(p.id)} pulls={p.since} label={`${p.since}墊`} />}
                   {p.hits.map((h, i) => (
-                    <Bar key={i} name={h.item_name} date={h.date} pulls={h.after} label={`${h.after}抽`} off={(p.id === 2001 || p.id === 3001) && h.level === 3} />
+                    <Bar key={i} wide={MOTIVE.includes(p.id)} name={h.item_name} date={h.date} pulls={h.after} label={`${h.after}抽`} off={(p.id === 2001 || p.id === 3001) && h.level === 3} />
                   ))}
                 </div>
               </div>
@@ -142,15 +141,15 @@ function App() {
   )
 }
 
+const MOTIVE = [3001, 1002] // 獨白卡池抽的是動機，圖片是寬的
 const TABS: [string, number[]][] = [['限時劇目', [2001]], ['限時獨白', [3001]], ['固定卡池', [1001, 1002]], ['首演劇目', [4001]]]
 
 /** 一列五星紀錄；沒有 name 代表目前已墊。80 抽為滿格，1-59 綠、60-69 橘、70 以上紅。 */
-function Bar({ name, date, pulls, label, off }: { name?: string; date?: string; pulls: number; label: string; off?: boolean }) {
+function Bar({ name, date, pulls, label, off, wide }: { wide?: boolean; name?: string; date?: string; pulls: number; label: string; off?: boolean }) {
   const color = pulls < 60 ? 'green' : pulls < 70 ? 'yellow' : 'red'
   return (
     <div className="pity-item" title={name && `${name}・${date}`}>
-      {/* 固定欄寬，寬圖與方形頭像混排時長條起點仍對齊 */}
-      <div className="thumb">{name ? <Icon name={name} /> : <div className="avatar">?</div>}</div>
+      {name ? <Icon name={name} /> : <div className={wide ? 'avatar wide' : 'avatar'}>?</div>}
       <div className="track">
         <div className={`pity-bar ${color}${name ? '' : ' pending'}`} style={{ width: `${Math.min(100, (pulls / 80) * 100)}%` }}>{label}</div>
       </div>

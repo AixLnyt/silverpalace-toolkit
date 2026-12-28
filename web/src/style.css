@@ -1,6 +1,6 @@
 * { margin: 0; padding: 0; box-sizing: border-box; }
 :root { color-scheme: dark; }
-body { font-family: 'Noto Sans TC', 'Microsoft JhengHei UI', sans-serif; background: linear-gradient(135deg, #1a1a2e, #16213e) fixed; color: #fff; padding: 20px; }
+body { font-family: 'Noto Sans TC', 'Microsoft JhengHei UI', sans-serif; background: linear-gradient(135deg, #1a1a2e, #16213e); color: #fff; padding: 20px; min-height: 100vh; }
 .container { max-width: 1000px; margin: 0 auto; }
 .header { text-align: center; padding: 30px 20px; background: #ffffff0d; border-radius: 20px; margin-bottom: 30px; }
 h1 { font-size: 2.3em; background: linear-gradient(45deg, #ff6b6b, #ffd93d); -webkit-background-clip: text; color: transparent; }

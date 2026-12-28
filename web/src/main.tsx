@@ -171,7 +171,7 @@ function App() {
 }
 
 const MOTIVE = [3001, 1002] // 獨白卡池抽的是動機，圖片是寬的
-const TABS: [string, number[]][] = [['限時劇目', [2001]], ['限時獨白', [3001]], ['固定卡池', [1001, 1002]], ['首演劇目', [4001]]]
+const TABS: [string, number[]][] = [['限時劇目', [2001]], ['限時獨白', [3001]], ['固定劇目', [1001]], ['固定獨白', [1002]], ['首演劇目', [4001]]]
 
 /** 一列五星紀錄；沒有 name 代表目前已墊。max 是滿格抽數；1-59 綠、60-69 橘、70 以上紅。 */
 function Bar({ name, date, pulls, label, off, wide, max }: { max: number; wide?: boolean; name?: string; date?: string; pulls: number; label: string; off?: boolean }) {

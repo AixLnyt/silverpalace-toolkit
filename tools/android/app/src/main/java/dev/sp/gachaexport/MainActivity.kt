@@ -33,6 +33,12 @@ import java.util.Locale
 
 class MainActivity : Activity() {
 
+    companion object {
+        // 放在這裡，Activity 重建時不會重複詢問或重複上傳
+        private var asked = false
+        private var uploading = false
+    }
+
     private val paper = Color.parseColor("#E8E3D6")
     private val ink = Color.parseColor("#1B1B1F")
     private val red = Color.parseColor("#B3261E")
@@ -56,6 +62,7 @@ class MainActivity : Activity() {
     private lateinit var rowsBox: LinearLayout
     private lateinit var saveBtn: Button
     private lateinit var copyBtn: Button
+    private lateinit var uploadBtn: Button
     private lateinit var detailsToggle: TextView
     private lateinit var detailsBox: LinearLayout
     private lateinit var logText: TextView
@@ -249,6 +256,11 @@ class MainActivity : Activity() {
             copyBtn,
             LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(50)).apply { topMargin = dp(10) }
         )
+        uploadBtn = styledButton(false).apply { setOnClickListener { upload() } }
+        btns.addView(
+            uploadBtn,
+            LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(50)).apply { topMargin = dp(10) }
+        )
         col.addView(btns)
 
         hintText = TextView(this).apply {
@@ -316,6 +328,7 @@ class MainActivity : Activity() {
         roundTitle.text = I18n.t("round")
         saveBtn.text = I18n.t("save_all")
         copyBtn.text = I18n.t("copy_json")
+        uploadBtn.text = I18n.t("upload")
         val open = detailsBox.visibility == View.VISIBLE
         detailsToggle.text = I18n.t("details") + if (open) " ▾" else " ▸"
         manualBtn.text = I18n.t("manual_btn")
@@ -382,6 +395,21 @@ class MainActivity : Activity() {
         copyBtn.isEnabled = has
         saveBtn.alpha = if (has) 1f else 0.4f
         copyBtn.alpha = if (has) 1f else 0.4f
+        uploadBtn.isEnabled = has && !uploading
+        uploadBtn.alpha = if (has && !uploading) 1f else 0.4f
+        // 停止攔截或五個卡池都抓完時詢問一次
+        val done = has && Session.pending() == 0 && (!running || snap.size == Session.ORDER.size)
+        if (!done) {
+            asked = false
+        } else if (!asked && resumed && !uploading) {
+            asked = true
+            AlertDialog.Builder(this)
+                .setTitle(I18n.t("sync_title"))
+                .setMessage(I18n.t("sync_msg"))
+                .setPositiveButton(I18n.t("yes")) { _, _ -> upload() }
+                .setNegativeButton(I18n.t("no"), null)
+                .show()
+        }
         hintText.text = if (!running && has) I18n.t("after_stop") else ""
         noText.text = String.format(Locale.ROOT, "NO.%04d　%s", exportCount(), SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date()))
         logText.text = Session.logs.joinToString("\n")
@@ -489,6 +517,28 @@ class MainActivity : Activity() {
         bumpExportCount()
         refreshAll()
         Toast.makeText(this, I18n.t("copied"), Toast.LENGTH_SHORT).show()
+    }
+
+    private fun upload() {
+        val json = Session.mergedJson() ?: return
+        if (uploading) return
+        uploading = true
+        val app = applicationContext
+        Toast.makeText(app, I18n.t("uploading"), Toast.LENGTH_SHORT).show()
+        refreshAll()
+        Thread {
+            val message = try {
+                I18n.t("uploaded", Cloud.upload(app, json))
+            } catch (e: Exception) {
+                I18n.t("upload_fail", e.message ?: "")
+            }
+            Session.log(message)
+            handler.post {
+                uploading = false
+                Toast.makeText(app, message, Toast.LENGTH_LONG).show()
+                if (resumed) refreshAll()
+            }
+        }.start()
     }
 
     private fun openSavePicker() {

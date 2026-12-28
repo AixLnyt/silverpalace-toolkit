@@ -145,13 +145,16 @@ function App() {
               <div className="pool-section" key={p.id}>
                 <div className="pool-header">
                   <span>{p.name}</span>
-                  <span className="pool-stats">共計 {p.total} 抽 | 已墊 {p.since} 抽</span>
+                  <span className="pool-stats">
+                    共計 {p.total} 抽 | 已墊 {p.since} 抽
+                    {p.id === 2001 && ` | 限定保底 ${analyze(pulls.filter((x) => x.pool_id === 2001), 4).since}/100`}
+                  </span>
                 </div>
                 <div className="pity-chart">
                   {p.total === 0 && <p className="empty">沒有紀錄</p>}
-                  {p.since > 0 && <Bar wide={MOTIVE.includes(p.id)} pulls={p.since} label={`${p.since}墊`} />}
+                  {p.since > 0 && <Bar wide={MOTIVE.includes(p.id)} max={p.id === 2001 ? 100 : 80} pulls={p.since} label={`${p.since}墊`} />}
                   {p.hits.map((h, i) => (
-                    <Bar key={i} wide={MOTIVE.includes(p.id)} name={h.item_name} date={h.date} pulls={h.after} label={`${h.after}抽`} off={(p.id === 2001 || p.id === 3001) && h.level === 3} />
+                    <Bar key={i} wide={MOTIVE.includes(p.id)} max={p.id === 2001 ? 100 : 80} name={h.item_name} date={h.date} pulls={h.after} label={`${h.after}抽`} off={(p.id === 2001 || p.id === 3001) && h.level === 3} />
                   ))}
                 </div>
               </div>
@@ -170,14 +173,14 @@ function App() {
 const MOTIVE = [3001, 1002] // 獨白卡池抽的是動機，圖片是寬的
 const TABS: [string, number[]][] = [['限時劇目', [2001]], ['限時獨白', [3001]], ['固定卡池', [1001, 1002]], ['首演劇目', [4001]]]
 
-/** 一列五星紀錄；沒有 name 代表目前已墊。80 抽為滿格，1-59 綠、60-69 橘、70 以上紅。 */
-function Bar({ name, date, pulls, label, off, wide }: { wide?: boolean; name?: string; date?: string; pulls: number; label: string; off?: boolean }) {
+/** 一列五星紀錄；沒有 name 代表目前已墊。max 是滿格抽數；1-59 綠、60-69 橘、70 以上紅。 */
+function Bar({ name, date, pulls, label, off, wide, max }: { max: number; wide?: boolean; name?: string; date?: string; pulls: number; label: string; off?: boolean }) {
   const color = pulls < 60 ? 'green' : pulls < 70 ? 'yellow' : 'red'
   return (
     <div className="pity-item" title={name && `${name}・${date}`}>
       {name ? <Icon name={name} /> : <div className={wide ? 'avatar wide' : 'avatar'}>?</div>}
       <div className="track">
-        <div className={`pity-bar ${color}${name ? '' : ' pending'}`} style={{ width: `${Math.min(100, (pulls / 80) * 100)}%` }}>{label}</div>
+        <div className={`pity-bar ${color}${name ? '' : ' pending'}`} style={{ width: `${Math.min(100, (pulls / max) * 100)}%` }}>{label}</div>
       </div>
       {off && <span className="up-badge">歪</span>}
     </div>

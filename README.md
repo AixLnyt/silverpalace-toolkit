@@ -24,6 +24,7 @@
 | [Android 匯出 App](tools/android/) | 持續模式攔截，從遊戲錯誤畫面複製文字，自動抓取並合併匯出 JSON | ✅ 已實測 |
 | [匯出 JSON 格式](docs/export-format.md) | 兩個匯出工具共用的檔案格式 | ✅ 已定義 |
 | [Windows 匯出程式](tools/windows/) | 視窗程式（單一 exe），背景自動偵測剪貼簿並合併匯出 JSON | ✅ 已實測 |
+| [抽卡紀錄分析網站](https://sp-gacha.aixlnyt.workers.dev)（[原始碼](web/)） | 用 Discord 登入、匯入匯出的 JSON，依 UID 查看已墊抽數與五星歷史 | ✅ 已上線 |
 | 帳號遊戲資料 | 其他端點的取得方式與文件 | ❌ 尚未開始 |
 
 狀態標記：✅ 已完成 / 支援、🚧 開發中、❌ 不支援 / 未完成。（`docs/` 內的文件另以 ✅ 已驗證、🔶 推定、❓ 未驗證標示資訊的可靠程度。）
@@ -41,6 +42,7 @@
 ├── tools/
 │   ├── android/     Android 匯出 App（Kotlin）
 │   └── windows/     Windows 匯出程式（Rust，Tauri）
+├── web/             抽卡紀錄分析網站（React、Cloudflare Workers、D1）
 └── .github/workflows/   Android 與 Windows 自動建置
 ```
 

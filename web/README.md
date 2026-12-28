@@ -1,6 +1,17 @@
 # 破幕紀錄分析（網站）
 
-匯入匯出工具產生的 JSON，查看各卡池抽數、稀有度分布與高稀有度歷史。React + TypeScript + Tailwind CSS，後端為 Cloudflare Workers（Hono）與 D1。只儲存 Discord ID 與抽卡紀錄，不需要 ticket 或 token。
+網址：<https://sp-gacha.aixlnyt.workers.dev>
+
+匯入匯出工具產生的 JSON，查看各卡池抽數與五星歷史。React + TypeScript + Tailwind CSS，後端為 Cloudflare Workers（Hono）與 D1。只儲存 Discord ID 與抽卡紀錄，不需要 ticket 或 token。
+
+## 使用方式
+
+1. 用 Discord 登入，進入帳號總覽。
+2. 按「匯入 JSON」選匯出工具產生的檔案。重複匯入時只新增沒有的紀錄。
+3. 總覽以卡片列出每個 UID 的總抽數、五星數與最後一抽日期，點卡片進入分析頁。
+4. 分析頁有整體統計、依卡池分頁的五星紀錄與已墊抽數，以及限定五星檔期。頁面底部可刪除該 UID 的資料。
+
+限定五星檔期寫在 `src/game.tsx` 的 `BANNERS`，需手動更新。
 
 ## 部署
 

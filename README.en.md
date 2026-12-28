@@ -24,6 +24,7 @@ An unofficial write-up of how the game's in-game web pages work, together with e
 | [Android export app](tools/android/) | Continuous-mode interception; copy text from the in-game error page, then fetch and export merged JSON | ✅ Tested |
 | [Export JSON format](docs/export-format.md) (Traditional Chinese) | File format shared by both export tools | ✅ Defined |
 | [Windows export app](tools/windows/) | Desktop app (single exe) that watches the clipboard in the background and exports merged JSON | ✅ Tested |
+| [Gacha analysis website](https://sp-gacha.aixlnyt.workers.dev) ([source](web/)) | Sign in with Discord, import the exported JSON, and view pity count and 5-star history per UID (Traditional Chinese UI) | ✅ Live |
 | Account game data | How other endpoints are obtained, and their docs | ❌ Not started |
 
 Status: ✅ done / supported, 🚧 in progress, ❌ not supported / not done. (The docs under `docs/` use ✅ verified, 🔶 inferred, ❓ unverified separately, to show how reliable each fact is.)
@@ -41,6 +42,7 @@ Status: ✅ done / supported, 🚧 in progress, ❌ not supported / not done. (T
 ├── tools/
 │   ├── android/     Android export app (Kotlin)
 │   └── windows/     Windows export app (Rust, Tauri)
+├── web/             Gacha analysis website (React, Cloudflare Workers, D1)
 └── .github/workflows/   Android and Windows builds
 ```
 

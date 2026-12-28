@@ -391,8 +391,8 @@ async fn upload(handle: AppHandle, app: tauri::State<'_, Shared>) -> Result<bool
     let answer = rfd::AsyncMessageDialog::new()
         .set_title(tr("同步紀錄", "Sync records"))
         .set_description(tr(
-            "要把抽卡紀錄上傳到分析網站嗎？紀錄會存在伺服器，站主看得到。第一次會開瀏覽器用 Discord 登入。",
-            "Upload your pull records to the analysis site? They are stored on the server and visible to its owner. The first time opens your browser for Discord sign-in.",
+            "要把抽卡紀錄上傳到分析網站嗎？紀錄會存在伺服器。第一次會開瀏覽器用 Discord 登入。",
+            "Upload your pull records to the analysis site? They are stored on the server. The first time opens your browser for Discord sign-in.",
         ))
         .set_buttons(rfd::MessageButtons::YesNo)
         .show()

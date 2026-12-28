@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import icons from './icons.json'
+import { t } from './i18n'
 
 const BASE = 'https://raw.githubusercontent.com/Argent-evidence/evidence/main/'
 
@@ -25,22 +26,22 @@ const DAY = 864e5
 export function status(name: string, now = Date.now()) {
   const runs = BANNERS.filter((b) => b.name === name)
   const at = (d: string) => Date.parse(d + 'T12:00:00+08:00')
-  if (runs.some((b) => now >= at(b.start) && (!b.end || now < at(b.end)))) return 'UP 中'
+  if (runs.some((b) => now >= at(b.start) && (!b.end || now < at(b.end)))) return t('UP 中', 'On now')
   const next = runs.find((b) => now < at(b.start))
   const ends = runs.flatMap((b) => (b.end && at(b.end) <= now ? [at(b.end)] : []))
-  if (next) return `${next.start} 登場`
-  return ends.length ? `距上次 UP ${Math.floor((now - Math.max(...ends)) / DAY)} 天` : '—'
+  if (next) return t(`${next.start} 登場`, `Starts ${next.start}`)
+  return ends.length ? t(`距上次 UP ${Math.floor((now - Math.max(...ends)) / DAY)} 天`, `${Math.floor((now - Math.max(...ends)) / DAY)} days since last UP`) : '—'
 }
 
 export function Reruns() {
   return (
     <div className="section">
-      <div className="section-title">限定五星檔期</div>
+      <div className="section-title">{t('限定五星檔期', 'Limited 5-star schedule')}</div>
       <ul className="reruns">
         {[...new Set(BANNERS.map((b) => b.name))].map((name) => (
           <li key={name}>
             <Icon name={name} />
-            <div><b>{name}</b><div className={status(name) === 'UP 中' ? 'on' : 'pool-stats'}>{status(name)}</div></div>
+            <div><b>{name}</b><div className={status(name) === t('UP 中', 'On now') ? 'on' : 'pool-stats'}>{status(name)}</div></div>
           </li>
         ))}
       </ul>

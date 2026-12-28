@@ -10,7 +10,9 @@ const redirectUri = (c: Context) => new URL('/api/callback', c.req.url).href
 
 // 只接受本站送出的寫入請求
 app.use(async (c, next) => {
-  if (c.req.method !== 'GET' && c.req.header('Origin') !== new URL(c.req.url).origin) return c.text('forbidden', 403)
+  // 匯出工具不帶 cookie，改用一次性代碼或上傳憑證驗證
+  const tool = ['/api/tool/token', '/api/tool/import'].includes(new URL(c.req.url).pathname)
+  if (!tool && c.req.method !== 'GET' && c.req.header('Origin') !== new URL(c.req.url).origin) return c.text('forbidden', 403)
   await next()
 })
 
@@ -39,13 +41,70 @@ app.get('/callback', async (c) => {
   // 到期時間寫進簽章內容，舊 cookie 被複製也會失效
   await setSignedCookie(c, 'session', `${id}.${Date.now() + 30 * 864e5}`, c.env.SESSION_SECRET, { ...cookie, maxAge: 30 * 86400 })
   deleteCookie(c, 'state', cookie)
-  return c.redirect('/')
+  const next = getCookie(c, 'next')
+  deleteCookie(c, 'next', cookie)
+  return c.redirect(next?.startsWith('/api/tool/authorize?') ? next : '/')
+})
+
+async function sessionUser(c: Context<App>) {
+  const raw = await getSignedCookie(c, c.env.SESSION_SECRET, 'session')
+  const [user, expires] = raw ? raw.split('.') : []
+  return user && Number(expires) >= Date.now() ? user : null
+}
+
+const sha256 = async (s: string) =>
+  [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map((b) => b.toString(16).padStart(2, '0')).join('')
+
+// 匯出工具登入：瀏覽器同意後，把一次性代碼送回本機
+const authParams = (c: Context) => {
+  const { port = '', state = '', challenge = '' } = c.req.query()
+  return /^\d{4,5}$/.test(port) && Number(port) <= 65535 && /^[0-9a-f]{32}$/.test(state) && /^[0-9a-f]{64}$/.test(challenge) ? { port, state, challenge } : null
+}
+
+app.get('/tool/authorize', async (c) => {
+  if (!authParams(c)) return c.text('bad request', 400)
+  const url = new URL(c.req.url)
+  if (!(await sessionUser(c))) {
+    setCookie(c, 'next', url.pathname + url.search, { ...cookie, maxAge: 600 })
+    return c.redirect('/api/login')
+  }
+  c.header('X-Frame-Options', 'DENY')
+  return c.html(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><body style="font-family:sans-serif;text-align:center;padding:3rem">
+<h2>允許匯出工具上傳紀錄？<br>Allow the export tool to upload?</h2>
+<p>工具只能新增抽卡紀錄，不能讀取或刪除。不是你本人按的登入請直接關閉。<br>Upload only. Close this page if you did not start this.</p>
+<form method="post"><button style="font-size:1.2rem;padding:.6rem 2rem">允許 Allow</button></form>`)
+})
+
+app.post('/tool/authorize', async (c) => {
+  const p = authParams(c)
+  const user = await sessionUser(c)
+  if (!p || !user) return c.text('bad request', 400)
+  const code = crypto.randomUUID()
+  await c.env.DB.prepare('INSERT INTO tool_codes (code, user_id, challenge, expires) VALUES (?, ?, ?, ?)')
+    .bind(code, user, p.challenge, Date.now() + 60_000).run()
+  return c.redirect(`http://127.0.0.1:${p.port}/cb?code=${code}&state=${p.state}`)
+})
+
+app.post('/tool/token', async (c) => {
+  const { code, verifier } = await c.req.json<{ code: string; verifier: string }>()
+  const row = await c.env.DB.prepare('DELETE FROM tool_codes WHERE code = ? RETURNING user_id, challenge, expires')
+    .bind(String(code)).first<{ user_id: string; challenge: string; expires: number }>()
+  if (!row || row.expires < Date.now() || row.challenge !== (await sha256(String(verifier)))) return c.json({ error: 'login' }, 401)
+  const token = crypto.randomUUID() + crypto.randomUUID()
+  await c.env.DB.prepare('INSERT INTO tool_tokens (hash, user_id) VALUES (?, ?)').bind(await sha256(token), row.user_id).run()
+  return c.json({ token })
+})
+
+app.post('/tool/import', async (c) => {
+  const token = c.req.header('Authorization')?.replace('Bearer ', '') ?? ''
+  const row = await c.env.DB.prepare('SELECT user_id FROM tool_tokens WHERE hash = ?').bind(await sha256(token)).first<{ user_id: string }>()
+  if (!row) return c.json({ error: 'login' }, 401)
+  return importPulls(c, row.user_id)
 })
 
 app.use(async (c, next) => {
-  const raw = await getSignedCookie(c, c.env.SESSION_SECRET, 'session')
-  const [user, expires] = raw ? raw.split('.') : []
-  if (!user || Number(expires) < Date.now()) return c.json({ error: 'login' }, 401)
+  const user = await sessionUser(c)
+  if (!user) return c.json({ error: 'login' }, 401)
   c.set('user', user)
   await next()
 })
@@ -69,7 +128,14 @@ app.get('/pulls/:uid', async (c) => {
   return c.json(results)
 })
 
-app.post('/import', async (c) => {
+app.delete('/tool/tokens', async (c) => {
+  await c.env.DB.prepare('DELETE FROM tool_tokens WHERE user_id = ?').bind(c.get('user')).run()
+  return c.body(null, 204)
+})
+
+app.post('/import', (c) => importPulls(c, c.get('user')))
+
+async function importPulls(c: Context<App>, user: string) {
   const text = await c.req.text()
   if (text.length > 2_000_000) return c.json({ error: '檔案太大' }, 413)
   let rows: unknown[][] = []
@@ -98,9 +164,9 @@ app.post('/import', async (c) => {
   const result = await c.env.DB.prepare(
     `INSERT OR IGNORE INTO pulls (user_id, uid, pool_id, date, ord, item_type, item_name, level, occ)
      SELECT ?1, ?2, ${pick} FROM json_each(?3)`,
-  ).bind(c.get('user'), uid, JSON.stringify(rows)).run()
+  ).bind(user, uid, JSON.stringify(rows)).run()
   return c.json({ uid, total: rows.length, added: result.meta.changes })
-})
+}
 
 app.delete('/pulls/:uid', async (c) => {
   await c.env.DB.prepare('DELETE FROM pulls WHERE user_id = ? AND uid = ?').bind(c.get('user'), c.req.param('uid')).run()

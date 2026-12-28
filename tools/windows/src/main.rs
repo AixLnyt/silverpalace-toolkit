@@ -5,6 +5,8 @@ mod app;
 #[cfg(windows)]
 mod balloon;
 #[cfg(windows)]
+mod cloud;
+#[cfg(windows)]
 mod proxy;
 
 #[cfg(windows)]

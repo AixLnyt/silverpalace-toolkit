@@ -10,3 +10,6 @@ CREATE TABLE IF NOT EXISTS pulls (
   occ INTEGER NOT NULL,
   PRIMARY KEY (user_id, uid, pool_id, date, item_type, item_name, level, occ)
 ) WITHOUT ROWID;
+
+CREATE TABLE IF NOT EXISTS tool_codes (code TEXT PRIMARY KEY, user_id TEXT NOT NULL, challenge TEXT NOT NULL, expires INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS tool_tokens (hash TEXT PRIMARY KEY, user_id TEXT NOT NULL);

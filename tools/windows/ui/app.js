@@ -73,7 +73,14 @@ function render(v) {
   $('msg').className = v.msg_err ? 'error' : '';
   $('zh').className = v.zh ? 'link on' : 'link';
   $('en').className = v.zh ? 'link' : 'link on';
-  $('copy').disabled = $('save').disabled = !v.has_data;
+  $('copy').disabled = $('save').disabled = $('upload').disabled = !v.has_data;
+  $('upload').textContent = v.zh ? '上傳' : 'Upload';
+  // 抓取剛結束時詢問一次
+  if (v.running) asked = false;
+  if (!asked && !v.running && v.has_data && v.active == null && !v.queue.length) {
+    asked = true;
+    invoke('upload');
+  }
 
   $('steps').replaceChildren(...v.steps.map((state, i) => {
     const li = el('li', '', ['', 'now', 'done'][state]);
@@ -88,6 +95,8 @@ function render(v) {
   }));
 }
 
+let asked = false;
+$('upload').onclick = () => invoke('upload');
 $('zh').onclick = () => invoke('set_lang', { zh: true });
 $('en').onclick = () => invoke('set_lang', { zh: false });
 $('action').onclick = () => invoke('toggle');

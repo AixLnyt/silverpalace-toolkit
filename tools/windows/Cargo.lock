@@ -3169,11 +3169,13 @@ version = "0.3.0"
 dependencies = [
  "arboard",
  "chrono",
+ "getrandom 0.3.4",
  "native-tls",
  "regex",
  "rfd",
  "serde",
  "serde_json",
+ "sha2",
  "tauri",
  "tauri-build",
  "ureq",

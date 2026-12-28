@@ -44,3 +44,7 @@ cargo build --release
 ## 授權
 
 MIT，詳見[專案授權](../../LICENSE)。
+
+## 同步到分析網站（選用）
+
+抓取結束時程式會詢問是否上傳，也可以按「上傳」。第一次會開瀏覽器用 Discord 登入並按「允許」。只上傳抽卡紀錄，不含 ticket 或 token；紀錄存在伺服器，站主看得到。登入憑證存在 `%APPDATA%\SpGachaExport\token.txt`，只能新增紀錄，可在網站按「撤銷工具授權」作廢。

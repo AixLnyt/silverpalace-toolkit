@@ -82,7 +82,8 @@ function App() {
         <div className="header">
           <h1>{t('破幕紀錄分析', 'Gacha Record Analysis')}</h1>
           <div className="uid">{t('選擇帳號，或匯入新的紀錄', 'Choose an account, or import new records')}</div>
-          <div className="actions">{importButton}{logout}{toggle}</div>
+          <div className="actions">{importButton}{logout}{toggle}
+            <button className="button plain" onClick={() => api('/tool/tokens', { method: 'DELETE' }).then(() => setMsg(t('已撤銷所有匯出工具的上傳權限', 'All export tools signed out'))).catch(fail)}>{t('撤銷工具授權', 'Revoke tools')}</button></div>
           {msg && <p className="msg" role="status">{msg}</p>}
         </div>
         {uids.length === 0 ? (

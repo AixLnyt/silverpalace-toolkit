@@ -1,4 +1,4 @@
-use crate::{balloon, proxy};
+use crate::{balloon, cloud, proxy};
 use serde::Serialize;
 use sp_gacha_export::{gacha, i18n, link, queue::Queue, session::*};
 use std::collections::HashMap;
@@ -379,6 +379,38 @@ fn desktop() -> Option<PathBuf> {
     std::env::var_os("USERPROFILE").map(|p| PathBuf::from(p).join("Desktop"))
 }
 
+/// 詢問後把紀錄上傳到分析網站。只送抽卡紀錄 JSON。
+#[tauri::command]
+async fn upload(handle: AppHandle, app: tauri::State<'_, Shared>) -> Result<bool, ()> {
+    let (json, zh) = {
+        let d = app.data.lock().unwrap();
+        (d.session.build_json(), d.zh)
+    };
+    let tr = move |a: &str, b: &str| if zh { a.to_string() } else { b.to_string() };
+    let Some(json) = json else { return Ok(false) };
+    let answer = rfd::AsyncMessageDialog::new()
+        .set_title(tr("同步紀錄", "Sync records"))
+        .set_description(tr(
+            "要把抽卡紀錄上傳到分析網站嗎？紀錄會存在伺服器，站主看得到。第一次會開瀏覽器用 Discord 登入。",
+            "Upload your pull records to the analysis site? They are stored on the server and visible to its owner. The first time opens your browser for Discord sign-in.",
+        ))
+        .set_buttons(rfd::MessageButtons::YesNo)
+        .show()
+        .await;
+    if answer != rfd::MessageDialogResult::Yes {
+        return Ok(false);
+    }
+    update(&handle, app.inner(), |d| message(d, tr("上傳中…請看瀏覽器", "Uploading… check your browser"), false));
+    let result = tauri::async_runtime::spawn_blocking(move || cloud::upload(&json)).await;
+    let ok = matches!(result, Ok(Ok(_)));
+    update(&handle, app.inner(), |d| match result {
+        Ok(Ok(added)) => message(d, tr(&format!("已上傳，新增 {added} 筆"), &format!("Uploaded, {added} new records")), false),
+        Ok(Err(e)) => message(d, tr(&format!("上傳失敗：{e}"), &format!("Upload failed: {e}")), true),
+        Err(e) => message(d, e.to_string(), true),
+    });
+    Ok(ok)
+}
+
 #[tauri::command]
 fn open_folder(app: tauri::State<'_, Shared>) {
     use std::os::windows::process::CommandExt;
@@ -416,7 +448,7 @@ pub fn run() {
     let shared = app.clone();
     let result = tauri::Builder::default()
         .manage(app.clone())
-        .invoke_handler(tauri::generate_handler![state, set_lang, toggle, copy_json, save_json, open_folder])
+        .invoke_handler(tauri::generate_handler![state, set_lang, toggle, copy_json, save_json, open_folder, upload])
         .setup(move |tauri_app| {
             if let Some(w) = tauri_app.get_webview_window("main") {
                 let _ = w.set_title(&i18n::t(zh, "title"));

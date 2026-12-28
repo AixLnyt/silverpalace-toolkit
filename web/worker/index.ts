@@ -69,10 +69,20 @@ app.get('/tool/authorize', async (c) => {
     return c.redirect('/api/login')
   }
   c.header('X-Frame-Options', 'DENY')
-  return c.html(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><body style="font-family:sans-serif;text-align:center;padding:3rem">
-<h2>允許匯出工具上傳紀錄？<br>Allow the export tool to upload?</h2>
-<p>工具只能新增抽卡紀錄，不能讀取或刪除。不是你本人按的登入請直接關閉。<br>Upload only. Close this page if you did not start this.</p>
-<form method="post"><button style="font-size:1.2rem;padding:.6rem 2rem">允許 Allow</button></form>`)
+  return c.html(`<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>授權匯出工具｜破幕紀錄分析</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;background:linear-gradient(135deg,#1a1a2e,#16213e);color:#fff;font-family:"Noto Sans TC","Microsoft JhengHei",sans-serif;text-align:center}
+main{width:min(440px,100%);padding:32px;border-radius:20px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12)}
+h1{margin:0 0 4px;font-size:28px;color:#ff9f55}h2{margin:24px 0 8px;font-size:18px}p,small{color:#a8dadc;line-height:1.7}
+ul{text-align:left;line-height:2;padding:12px 16px;list-style:none;border-radius:12px;background:rgba(255,255,255,.05)}
+button{width:100%;padding:12px;border:0;border-radius:10px;font-size:16px;font-weight:700;color:#fff;cursor:pointer;background:linear-gradient(135deg,#667eea,#764ba2)}
+</style>
+<main><h1>破幕紀錄分析</h1><small>非官方工具 · Unofficial</small>
+<h2>讓匯出工具上傳到你的帳號？<br>Allow the export tool to upload?</h2>
+<ul><li>✅ 可以：新增抽卡紀錄 · Add pull records</li><li>❌ 不行：讀取或刪除資料 · Read or delete</li></ul>
+<form method="post"><button>允許 · Allow</button></form>
+<p><small>可隨時在網站按「撤銷工具授權」取消。<br>如果不是你剛剛在工具上按的，請直接關閉此頁。<br>Close this page if you did not start this.</small></p></main>`)
 })
 
 app.post('/tool/authorize', async (c) => {

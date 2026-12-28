@@ -62,9 +62,13 @@ fn login() -> Result<String, String> {
         let get = |k: &str| url.query_pairs().find(|p| p.0 == k).map(|p| p.1.into_owned());
         // state 不符的連線直接忽略
         let (Some(code), true) = (get("code"), get("state").as_deref() == Some(state.as_str())) else { continue };
-        let _ = stream.write_all(
-            "HTTP/1.1 200 OK\r\nContent-Type: text/plain; charset=utf-8\r\nConnection: close\r\n\r\n登入完成，可以關閉此分頁。Signed in, you can close this tab.".as_bytes(),
+        let page = concat!(
+            "HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\nConnection: close\r\n\r\n",
+            "<!doctype html><meta charset=\"utf-8\"><title>登入完成</title>",
+            "<body style=\"margin:0;height:100vh;display:grid;place-items:center;background:#1a1a2e;color:#fff;font-family:sans-serif;text-align:center\">",
+            "<div><h1 style=\"color:#ff9f55\">登入完成 · Signed in</h1><p>可以關閉此分頁，回到匯出工具。<br>You can close this tab.</p></div>"
         );
+        let _ = stream.write_all(page.as_bytes());
         let body = serde_json::json!({ "code": code, "verifier": verifier }).to_string();
         let text = agent()?
             .post(&format!("{SITE}/api/tool/token"))

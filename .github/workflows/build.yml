@@ -84,7 +84,8 @@ jobs:
           tag_name: latest
           name: 最新版（自動建置）
           body: 每次推送到 main 且 Android 或 Windows 有變動時自動更新（Android 為除錯金鑰簽署的 APK，Windows 為未簽章的單一檔案 exe）。SHA256SUMS.txt 僅供核對檔案完整性，與簽章無關。
-          prerelease: true
+          prerelease: false
+          make_latest: true
           target_commitish: ${{ github.sha }}
           files: |
             dist/sp-gacha-export.apk

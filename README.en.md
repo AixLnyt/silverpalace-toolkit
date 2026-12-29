@@ -34,6 +34,10 @@ Status: ✅ done / supported, 🚧 in progress, ❌ not supported / not done. (T
 - **Android app**: download `sp-gacha-export.apk` from the [latest build page](https://github.com/AixLnyt/silverpalace-toolkit/releases/tag/latest) (rebuilt automatically on every update). Installing requires allowing apps from unknown sources.
 - **Windows app**: `sp-gacha-export.exe` on the same page, no installation needed. See the [guide](tools/windows/README.md) (Traditional Chinese).
 
+## Sync to the analysis website
+
+After fetching, the Android and Windows tools can upload directly to the [analysis website](https://sp-gacha.aixlnyt.workers.dev) with Discord sign-in (optional). Only pull records are sent, never tickets or tokens. See the [privacy page](https://sp-gacha.aixlnyt.workers.dev/privacy.html) for what is stored, who can see it and how to delete it.
+
 ## Layout
 
 ```

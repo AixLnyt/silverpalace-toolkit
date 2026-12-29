@@ -34,6 +34,10 @@
 - **Android App**：至[最新版下載頁](https://github.com/AixLnyt/silverpalace-toolkit/releases/tag/latest)下載 `sp-gacha-export.apk`（每次更新自動建置）。安裝時需允許安裝未知來源的應用程式。
 - **Windows 程式**：同一頁下載 `sp-gacha-export.exe`，免安裝，使用方式見[說明](tools/windows/README.md)。
 
+## 同步到分析網站
+
+Android 與 Windows 匯出工具抓取完成後，可以用 Discord 登入，直接上傳到[分析網站](https://sp-gacha.aixlnyt.workers.dev)（選用）。只上傳抽卡紀錄，不含 ticket 或 token。收集哪些資料、誰看得到、如何刪除，見[隱私說明](https://sp-gacha.aixlnyt.workers.dev/privacy.html)。
+
 ## 專案結構
 
 ```

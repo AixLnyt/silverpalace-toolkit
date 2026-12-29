@@ -163,14 +163,14 @@ function App() {
                   <span>{poolName(p.id)}</span>
                   <span className="pool-stats">
                     {t(`共計 ${p.total} 抽 | 已墊 ${p.since} 抽`, `${p.total} pulls | pity ${p.since}`)}
-                    {p.id === 2001 && ` | ${t('限定保底', 'limited guarantee')} ${analyze(pulls.filter((x) => x.pool_id === 2001), 4).since}/100`}
+                    {(p.id === 2001 || p.id === 3001) && ` | ${t('限定保底', 'limited guarantee')} ${analyze(pulls.filter((x) => x.pool_id === p.id), 4).since}/${PITY[p.id] ?? 80}`}
                   </span>
                 </div>
                 <div className="pity-chart">
                   {p.total === 0 && <p className="empty">{t('沒有紀錄', 'No records')}</p>}
-                  {p.since > 0 && <Bar wide={MOTIVE.includes(p.id)} max={p.id === 2001 ? 100 : 80} pulls={p.since} label={t(`${p.since}墊`, `${p.since} pity`)} />}
+                  {p.since > 0 && <Bar wide={MOTIVE.includes(p.id)} max={PITY[p.id] ?? 80} pulls={p.since} label={t(`${p.since}墊`, `${p.since} pity`)} />}
                   {p.hits.map((h, i) => (
-                    <Bar key={i} wide={MOTIVE.includes(p.id)} max={p.id === 2001 ? 100 : 80} name={h.item_name} date={h.date} pulls={h.after} label={t(`${h.after}抽`, `${h.after} pulls`)} off={(p.id === 2001 || p.id === 3001) && h.level === 3} />
+                    <Bar key={i} wide={MOTIVE.includes(p.id)} max={PITY[p.id] ?? 80} name={h.item_name} date={h.date} pulls={h.after} label={t(`${h.after}抽`, `${h.after} pulls`)} off={(p.id === 2001 || p.id === 3001) && h.level === 3} />
                   ))}
                 </div>
               </div>
@@ -196,6 +196,9 @@ const poolName = (id: number) => ({
   1002: t('固定獨白', 'Standard Motive'),
   4001: t('首演劇目', 'Debut'),
 })[id] ?? String(id)
+
+// 保底抽數；沒列出的卡池為 80
+const PITY: Record<number, number> = { 2001: 100, 4001: 50 }
 
 /** 一列五星紀錄；沒有 name 代表目前已墊。max 是滿格抽數；1-59 綠、60-69 橘、70 以上紅。 */
 function Bar({ name, date, pulls, label, off, wide, max }: { max: number; wide?: boolean; name?: string; date?: string; pulls: number; label: string; off?: boolean }) {

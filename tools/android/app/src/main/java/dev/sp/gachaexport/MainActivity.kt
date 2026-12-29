@@ -13,6 +13,7 @@ import android.graphics.Paint
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.net.VpnService
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
@@ -349,6 +350,12 @@ class MainActivity : Activity() {
         statusText.setTextColor(if (running) red else ink)
         subText.text = if (!running && err != null) I18n.t("vpn_err", err) else I18n.t(if (running) "sub_on" else "sub_off")
         actionLink.text = I18n.t(if (running) "stop" else "start")
+        val primaryStart = !running && Session.count() == 0
+        actionLink.paintFlags = if (running) actionLink.paintFlags or Paint.UNDERLINE_TEXT_FLAG else actionLink.paintFlags and Paint.UNDERLINE_TEXT_FLAG.inv()
+        actionLink.background = if (running) null else box(if (primaryStart) ink else Color.TRANSPARENT, ink, dp(2))
+        actionLink.setTextColor(if (primaryStart) Color.parseColor("#F2EEE3") else ink)
+        actionLink.textSize = if (running) 14f else 18f
+        actionLink.setPadding(if (running) dp(8) else dp(20), dp(12), if (running) 0 else dp(20), dp(12))
         noteText.text = I18n.t(if (running) "note_on" else "note_off")
 
         val snap = Session.snapshot()
@@ -391,6 +398,7 @@ class MainActivity : Activity() {
             rowsBox.addView(divider(dp(1), line))
         }
         val has = snap.isNotEmpty()
+        for (b in listOf(saveBtn, copyBtn, uploadBtn)) b.visibility = if (has) View.VISIBLE else View.GONE
         saveBtn.isEnabled = has
         copyBtn.isEnabled = has
         saveBtn.alpha = if (has) 1f else 0.4f
@@ -527,8 +535,9 @@ class MainActivity : Activity() {
         Toast.makeText(app, I18n.t("uploading"), Toast.LENGTH_SHORT).show()
         refreshAll()
         Thread {
+            var ok = false
             val message = try {
-                I18n.t("uploaded", Cloud.upload(app, json))
+                I18n.t("uploaded", Cloud.upload(app, json)).also { ok = true }
             } catch (e: Exception) {
                 I18n.t("upload_fail", e.message ?: "")
             }
@@ -536,7 +545,11 @@ class MainActivity : Activity() {
             handler.post {
                 uploading = false
                 Toast.makeText(app, message, Toast.LENGTH_LONG).show()
-                if (resumed) refreshAll()
+                if (resumed) {
+                    refreshAll()
+                    // 已登入過就不會開瀏覽器，這裡補開分析網站（背景時系統不允許開啟）
+                    if (ok) startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(Cloud.SITE)))
+                }
             }
         }.start()
     }

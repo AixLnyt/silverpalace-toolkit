@@ -74,6 +74,9 @@ function render(v) {
   $('zh').className = v.zh ? 'link on' : 'link';
   $('en').className = v.zh ? 'link' : 'link on';
   $('copy').disabled = $('save').disabled = $('upload').disabled = !v.has_data;
+  // 開始按鈕做成主要按鈕；沒資料時不顯示匯出按鈕
+  $('copy').hidden = $('save').hidden = $('upload').hidden = !v.has_data;
+  $('action').className = v.running ? 'link' : v.has_data ? 'btn' : 'btn primary';
   $('upload').textContent = v.zh ? '上傳' : 'Upload';
   // 抓取剛結束時詢問一次
   if (v.running) asked = false;

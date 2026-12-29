@@ -14,7 +14,7 @@ import java.security.SecureRandom
 
 /** 登入分析網站並上傳紀錄。憑證只能上傳，存在 App 私有空間。所有函式都要在背景執行緒呼叫。 */
 object Cloud {
-    private const val SITE = "https://sp-gacha.aixlnyt.workers.dev"
+    const val SITE = "https://sp-gacha.aixlnyt.workers.dev"
 
     private fun hex(b: ByteArray) = b.joinToString("") { "%02x".format(it) }
 
@@ -57,9 +57,9 @@ object Cloud {
                         // state 不符的連線直接忽略
                         val got = if (uri.getQueryParameter("state") == state) uri.getQueryParameter("code") else null
                         if (got != null) {
-                            val page = "<!doctype html><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width\">" +
+                            val page = "<!doctype html><meta charset=\"utf-8\"><meta http-equiv=\"refresh\" content=\"3;url=$SITE\"><meta name=\"viewport\" content=\"width=device-width\">" +
                                 "<body style=\"margin:0;height:100vh;display:grid;place-items:center;background:#1a1a2e;color:#fff;font-family:sans-serif;text-align:center\">" +
-                                "<div><h1 style=\"color:#ff9f55\">登入完成 · Signed in</h1><p>請切回匯出工具。<br>Switch back to the export app.</p></div>"
+                                "<div><h1 style=\"color:#ff9f55\">登入完成 · Signed in</h1><p>即將前往分析網站…<br>Opening the analysis site…</p><p><a style=\"color:#a8dadc\" href=\"$SITE\">沒有跳轉請按這裡 · Open site</a></p></div>"
                             s.getOutputStream().write(
                                 "HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\nConnection: close\r\n\r\n$page".toByteArray()
                             )

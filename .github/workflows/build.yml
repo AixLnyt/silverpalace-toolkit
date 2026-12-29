@@ -17,6 +17,11 @@ on:
 permissions:
   contents: write
 
+# 同一分支有新的推送時取消舊的建置，避免較舊的結果蓋掉「最新版」
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   android:
     runs-on: ubuntu-latest

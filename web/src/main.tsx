@@ -100,7 +100,7 @@ function App() {
           </div>
         )}
         <Reruns />
-        <p className="footer">{t('非官方網站。遊戲美術版權屬於其權利人；圖片來源：Argent-evidence/evidence。', 'Unofficial site. Game art belongs to its owners. Images: Argent-evidence/evidence.')}</p>
+        <p className="footer">{t('非官方網站。遊戲美術版權屬於其權利人；圖片來源：Argent-evidence/evidence。', 'Unofficial site. Game art belongs to its owners. Images: Argent-evidence/evidence.')} <a href="/privacy.html">{t('隱私說明', 'Privacy')}</a></p>
       </div>
     )
 
@@ -178,10 +178,10 @@ function App() {
           </div>
 
           <Reruns />
-          <button className="delete" onClick={() => confirm(t(`刪除 UID ${uid} 的所有紀錄？`, `Delete all records of UID ${uid}?`)) && api('/pulls/' + uid, { method: 'DELETE' }).then(() => load()).catch(fail)}>
+          <button className="delete" onClick={() => confirm(t(`刪除 UID ${uid} 的所有紀錄？匯出工具的授權也會一併撤銷。`, `Delete all records of UID ${uid}? Export tools will also be signed out.`)) && api('/pulls/' + uid, { method: 'DELETE' }).then(() => load()).catch(fail)}>
             {t('刪除這個 UID 的資料', 'Delete this UID’s data')}
           </button>
-      <p className="footer">{t('非官方網站。遊戲美術版權屬於其權利人；圖片來源：Argent-evidence/evidence。', 'Unofficial site. Game art belongs to its owners. Images: Argent-evidence/evidence.')}</p>
+      <p className="footer">{t('非官方網站。遊戲美術版權屬於其權利人；圖片來源：Argent-evidence/evidence。', 'Unofficial site. Game art belongs to its owners. Images: Argent-evidence/evidence.')} <a href="/privacy.html">{t('隱私說明', 'Privacy')}</a></p>
     </div>
   )
 }

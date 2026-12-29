@@ -179,7 +179,12 @@ async function importPulls(c: Context<App>, user: string) {
 }
 
 app.delete('/pulls/:uid', async (c) => {
-  await c.env.DB.prepare('DELETE FROM pulls WHERE user_id = ? AND uid = ?').bind(c.get('user'), c.req.param('uid')).run()
+  // 一併撤銷工具授權，避免工具再把紀錄傳回來
+  await c.env.DB.batch([
+    c.env.DB.prepare('DELETE FROM pulls WHERE user_id = ? AND uid = ?').bind(c.get('user'), c.req.param('uid')),
+    c.env.DB.prepare('DELETE FROM tool_tokens WHERE user_id = ?').bind(c.get('user')),
+    c.env.DB.prepare('DELETE FROM tool_codes WHERE user_id = ?').bind(c.get('user')),
+  ])
   return c.body(null, 204)
 })
 

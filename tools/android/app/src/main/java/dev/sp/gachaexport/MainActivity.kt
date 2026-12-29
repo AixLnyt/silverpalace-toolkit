@@ -350,12 +350,14 @@ class MainActivity : Activity() {
         statusText.setTextColor(if (running) red else ink)
         subText.text = if (!running && err != null) I18n.t("vpn_err", err) else I18n.t(if (running) "sub_on" else "sub_off")
         actionLink.text = I18n.t(if (running) "stop" else "start")
+        // 三種狀態同樣大小：開始（沒有資料時）實心、停止淡紅、其他外框
         val primaryStart = !running && Session.count() == 0
-        actionLink.paintFlags = if (running) actionLink.paintFlags or Paint.UNDERLINE_TEXT_FLAG else actionLink.paintFlags and Paint.UNDERLINE_TEXT_FLAG.inv()
-        actionLink.background = if (running) null else box(if (primaryStart) ink else Color.TRANSPARENT, ink, dp(2))
-        actionLink.setTextColor(if (primaryStart) Color.parseColor("#F2EEE3") else ink)
-        actionLink.textSize = if (running) 14f else 18f
-        actionLink.setPadding(if (running) dp(8) else dp(20), dp(12), if (running) 0 else dp(20), dp(12))
+        actionLink.paintFlags = actionLink.paintFlags and Paint.UNDERLINE_TEXT_FLAG.inv()
+        actionLink.background = if (running) box(Color.parseColor("#F2D7D3"), red, dp(2))
+            else box(if (primaryStart) ink else Color.TRANSPARENT, ink, dp(2))
+        actionLink.setTextColor(if (running) red else if (primaryStart) Color.parseColor("#F2EEE3") else ink)
+        actionLink.textSize = 18f
+        actionLink.setPadding(dp(20), dp(12), dp(20), dp(12))
         noteText.text = I18n.t(if (running) "note_on" else "note_off")
 
         val snap = Session.snapshot()

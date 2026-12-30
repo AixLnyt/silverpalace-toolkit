@@ -188,4 +188,9 @@ app.delete('/pulls/:uid', async (c) => {
   return c.body(null, 204)
 })
 
-export default app
+// Google Search Console 驗證檔。靜態資源會把 .html 轉址，所以由 Worker 直接回應
+const root = new Hono()
+root.get('/google8f0bca85fcb48f84.html', (c) => c.text('google-site-verification: google8f0bca85fcb48f84.html'))
+root.route('/', app)
+
+export default root

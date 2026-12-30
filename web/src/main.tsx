@@ -24,7 +24,7 @@ function App() {
   const [, setShown] = useState(lang)
   useEffect(() => {
     document.documentElement.lang = lang === 'zh' ? 'zh-Hant' : 'en'
-    document.title = t('破幕紀錄分析', 'Gacha Record Analysis')
+    document.title = t('白銀之城 抽卡紀錄分析｜破幕紀錄分析', 'Silver Palace Gacha Record Analysis')
   })
   const toggle = (
     <button className="button plain" onClick={() => { const next = lang === 'zh' ? 'en' : 'zh'; setLang(next); setShown(next); setMsg('') }}>
@@ -62,7 +62,7 @@ function App() {
       <div className="container">
         <div className="header">
           <h1>{t('破幕紀錄分析', 'Gacha Record Analysis')}</h1>
-          <p className="uid">{t('匯入抽卡紀錄，查看已墊抽數與五星歷史', 'Import your pull records to see pity count and 5-star history')}</p>
+          <p className="uid">{t('白銀之城（Silver Palace）非官方工具：匯入抽卡紀錄，查看保底、已墊抽數與五星歷史', 'Unofficial Silver Palace tool: import your pull records to see pity count and 5-star history')}</p>
           <div className="actions"><a className="button" href="/api/login">{t('用 Discord 登入', 'Sign in with Discord')}</a>{toggle}</div>
         </div>
       </div>
